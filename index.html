@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mapa de Georreferenciamento — Comunidades do Amazonas</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+html,body,#map{height:100%;margin:0}body{font-family:Arial,sans-serif}
+#panel{position:absolute;z-index:1000;top:12px;left:12px;background:#fff;padding:12px;border-radius:10px;box-shadow:0 2px 12px #0002;min-width:250px}
+select{width:100%;padding:8px;margin:4px 0 8px}h3{margin:0 0 8px;font-size:16px}
+.legend{font-size:12px;line-height:1.6}.blue{color:#2563eb}.green{color:#16a34a}
+</style>
+</head>
+<body>
+<div id="panel">
+<h3>Georreferenciamento — Amazonas</h3>
+<label>Calha</label><select id="calha"><option value="">Todas</option><option>ALTO SOLIMÕES</option><option>JURUÁ</option><option>PURUS</option></select>
+<label>Município</label><select id="mun"><option value="">Todos</option></select>
+<div class="legend"><b class="blue">●</b> Sede municipal<br><b class="green">●</b> Comunidade<br>— Distância em linha reta</div>
+</div>
+<div id="map"></div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const seats={
+"Amaturá":[-3.3639,-68.1978],"Atalaia Do Norte":[-4.37194,-70.1919],"Benjamin Constant":[-4.38278,-70.0308],
+"Santo Antônio do Içá":[-3.10194,-67.94],"São Paulo de Olivença":[-3.3778,-68.8728],"Tabatinga":[-4.2525,-69.9381],
+"Tonantins":[-2.87278,-67.8019],"Eirunepé":[-6.66,-69.8739],"Carauari":[-4.88278,-66.8958],"Envira":[-7.43278,-70.0228],
+"Guajará":[-7.54583,-72.5839],"Ipixuna":[-7.05083,-71.695],"Itamarati":[-6.425,-68.2528],"Juruá":[-3.48083,-66.0689],
+"Beruri":[-3.89833,-61.3731],"Boca do Acre":[-8.75194,-67.3978],"Canutama":[-6.53389,-64.3828],
+"Lábrea":[-7.25889,-64.7978],"Pauini":[-7.7139,-66.9758],"Tapauá":[-5.6278,-63.1828]};
+const D=[
+["ALTO SOLIMÕES","Amaturá","ESTRADA DO MARIMARI",-3.38377,-68.2129,2.8],["ALTO SOLIMÕES","Amaturá","COMUNIDADE NOVA JESUANIA",-3.38541,-68.4326,26.2],["ALTO SOLIMÕES","Amaturá","ESTRADA AMATURA-BOIA",-3.37886,-68.1943,1.7],
+["ALTO SOLIMÕES","Atalaia Do Norte","ESTIRAO DO EQUADOR",-4.53027,-71.6185,159.1],["ALTO SOLIMÕES","Atalaia Do Norte","RODOVIA BR-307",-4.4024,-70.165,4.5],
+["ALTO SOLIMÕES","Benjamin Constant","COMUNIDADE SAO MIGUEL",-4.36796,-69.9736,6.5],["ALTO SOLIMÕES","Benjamin Constant","COMUNIDADE SANTA LUZIA",-4.34221,-69.9683,8.3],
+["ALTO SOLIMÕES","Santo Antônio do Içá","COMUNIDADE VILA ALTEROSA JUI",-3.05739,-69.0023,118.1],["ALTO SOLIMÕES","Santo Antônio do Içá","SAO FRANCISCO",-3.06513,-68.9884,116.5],
+["ALTO SOLIMÕES","São Paulo de Olivença","COMUNIDADE SAO JOSE DO PASSE",-3.44574,-68.7653,14.1],["ALTO SOLIMÕES","São Paulo de Olivença","COMUNIDADE CAUARUA",-3.46005,-68.8303,10.3],
+["ALTO SOLIMÕES","Tabatinga","COMUNIDADE TERESINA 1, 2 E 3",-4.36029,-69.7571,23.4],["ALTO SOLIMÕES","Tabatinga","COMUNIDADE NOVO HORIZONTE",-4.18322,-69.9073,8.4],["ALTO SOLIMÕES","Tabatinga","COMUNIDADE PRAIA DE FATIMA",-4.30535,-69.8887,8],
+["ALTO SOLIMÕES","Tonantins","COMUNIDADE ILHA DA PESCADA",-2.56127,-67.2939,66.2],["ALTO SOLIMÕES","Tonantins","COMUNIDADE DO CAITE",-2.58828,-67.3961,55.1],["ALTO SOLIMÕES","Tonantins","COMUNIDADE PARANA DAS PANELAS",-2.939,-67.8772,11.1],["ALTO SOLIMÕES","Tonantins","COMUNIDADE BOA ESPERANCA",-2.54005,-67.3758,60.1],
+["ALTO SOLIMÕES","Eirunepé","VILA GOMES",-6.67323,-69.8658,1.7],["ALTO SOLIMÕES","Eirunepé","SERINGAL SANTA RITA",-6.73683,-70.2855,46.3],["ALTO SOLIMÕES","Eirunepé","VILA UNIAO",-6.76366,-70.1833,36.1],["ALTO SOLIMÕES","Eirunepé","COMUNIDADE DEIXA FALAR",-6.69958,-70.3317,50.7],
+["JURUÁ","Carauari","COMUNIDADE SAMUEL AMARAL",-4.87733,-66.8893,.9],["JURUÁ","Carauari","COMUNIDADE DO ROQUE",-5.08813,-67.2058,41.2],["JURUÁ","Carauari","COMUNIDADE IGARAPE DA ROCA",-4.90101,-66.9048,2.3],["JURUÁ","Carauari","COMUNIDADE TAQUARA",-4.90581,-66.9309,4.7],["JURUÁ","Carauari","ESTRADA DO GAVIAO",-4.84888,-66.8807,4.1],
+["JURUÁ","Eirunepé","VILA GOMES",-6.67323,-69.8658,1.7],["JURUÁ","Eirunepé","SERINGAL SANTA RITA",-6.73683,-70.2855,46.3],["JURUÁ","Eirunepé","VILA UNIAO",-6.76366,-70.1833,36.1],["JURUÁ","Eirunepé","COMUNIDADE DEIXA FALAR",-6.69958,-70.3317,50.7],
+["JURUÁ","Envira","NITEROI",-7.80405,-70.0125,41.3],["JURUÁ","Envira","COMUNIDADE MONTE HOREBE",-7.3048,-69.6031,48.4],["JURUÁ","Envira","COMUNIDADE SAO PEDRO",-7.62804,-70.5325,60.2],["JURUÁ","Envira","COMUNIDADE SAO PEDRO",-7.25766,-69.6078,49.7],
+["JURUÁ","Guajará","COMUNIDADE DO GAMA",-7.2973,-72.6418,28.4],["JURUÁ","Guajará","RAMAL BADEJO DO MEIO",-7.40832,-72.6812,18.7],
+["JURUÁ","Ipixuna","COMUNIDADE PERNAMBUCO",-6.97904,-71.4755,25.5],["JURUÁ","Ipixuna","COMUNIDADE SAO LUIZ",-7.56572,-71.9433,63.5],["JURUÁ","Ipixuna","COMUNIDADE CURU",-7.19802,-71.591,20],["JURUÁ","Ipixuna","RAMAL DO ALEGRETE",-7.01156,-71.6023,11.1],
+["JURUÁ","Itamarati","IGARAPE DO QUIRIRU",-6.28914,-68.2008,16.2],["JURUÁ","Itamarati","COMUNIDADE DEJEDA",-6.45559,-68.2255,4.5],["JURUÁ","Itamarati","SERINGAL CANTAGALO",-6.53627,-68.4105,21.4],["JURUÁ","Itamarati","SERINGAL SAO BRAS",-6.16897,-68.0491,36.3],["JURUÁ","Itamarati","SERINGAL VILA MARTINS",-6.2339,-68.1216,25.7],
+["JURUÁ","Juruá","TAMANICUA",-2.67606,-65.6761,99.6],["JURUÁ","Juruá","COMUNIDADE FORTE DAS GRACAS",-3.64164,-66.1038,18.3],["JURUÁ","Juruá","COMUNIDADE SAO JOSE DO BATALHA",-2.51307,-65.7559,113.1],
+["PURUS","Beruri","CAVIANA",-3.76322,-61.1588,28.1],["PURUS","Beruri","BOM JESUS",-3.72652,-61.2278,25],["PURUS","Beruri","ITAPURU",-4.29601,-61.8105,65.6],["PURUS","Beruri","JARI",-5.0625,-62.4558,176.5],["PURUS","Beruri","PARICATUBA",-4.4162,-61.9049,82.4],
+["PURUS","Boca do Acre","PIRA PORA",-9.49279,-67.5873,85],["PURUS","Boca do Acre","PROJETO DE ASSENTAMENTO MONTE",-8.79796,-67.2817,13.7],["PURUS","Boca do Acre","LAGO NOVO",-8.74037,-67.3647,3.9],["PURUS","Boca do Acre","NOVO AMPARO",-9.07587,-68.4517,121.3],["PURUS","Boca do Acre","IGARAPE ANTIMARI",-9.21521,-67.6028,56.2],
+["PURUS","Canutama","RODOVIA BR-319",-8.45846,-63.9719,218.7],["PURUS","Canutama","COMUNIDADE LINHA 17",-8.63554,-64.0172,237.1],["PURUS","Canutama","PROJETO DE ASSENTAMENTO AGUA AZUL",-8.57519,-63.9952,231],
+["PURUS","Lábrea","PROJETO DE ASSENTAMENTO MONTE",-8.75009,-66.7075,267.8],["PURUS","Lábrea","VILA CURUQUETE",-9.30713,-65.4903,240.2],["PURUS","Lábrea","RODOVIA BR 137",-9.41688,-67.2792,363.5],["PURUS","Lábrea","RAMAL DO KM 52",-9.21337,-66.9942,325],["PURUS","Lábrea","PROJETO DE ASSENTAMENTO PASSIA",-7.49312,-64.6982,28.3],
+["PURUS","Pauini","VILA CEU DO MAPIA",-8.30084,-67.6188,96.3],["PURUS","Pauini","RIO INAUNI",-8.39305,-67.7928,117.4],["PURUS","Pauini","RIO PURUS",-8.00625,-67.2408,43.7],["PURUS","Pauini","VILA VELHA",-8.18719,-67.9934,123.8],["PURUS","Pauini","IGARAPE MAPIA",-8.45922,-67.481,99.8],["PURUS","Pauini","RIO PAUINI",-7.71544,-67.4782,55.4],
+["PURUS","Tapauá","SAO JOAO",-5.74621,-63.2677,16.2],["PURUS","Tapauá","COMUNIDADE RIBEIRINHA FOZ DE TAPAUA",-5.76287,-64.394,134.9],["PURUS","Tapauá","FOZ DO IPIXUNA",-5.6376,-63.1971,1.9],["PURUS","Tapauá","DEUS E AMOR",-5.75995,-65.9801,309.9]];
+const map=L.map('map').setView([-5.2,-64.5],6);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap contributors'}).addTo(map);
+let layers=[];const fc=document.getElementById('calha'),fm=document.getElementById('mun');
+function fill(){let old=fm.value;fm.innerHTML='<option value="">Todos</option>';[...new Set(D.filter(r=>!fc.value||r[0]===fc.value).map(r=>r[1]))].sort().forEach(x=>{let o=document.createElement('option');o.value=x;o.textContent=x;fm.appendChild(o)});if([...fm.options].some(o=>o.value===old))fm.value=old}
+function draw(){layers.forEach(x=>map.removeLayer(x));layers=[];let rows=D.filter(r=>(!fc.value||r[0]===fc.value)&&(!fm.value||r[1]===fm.value));let ms=[...new Set(rows.map(r=>r[1]))];ms.forEach(m=>{let s=seats[m];if(!s)return;let c=L.circleMarker(s,{radius:8,color:'#fff',weight:2,fillColor:'#2563eb',fillOpacity:1}).bindPopup('<b>Sede municipal: '+m+'</b><br>Latitude: '+s[0]+'<br>Longitude: '+s[1]);c.addTo(map);layers.push(c)});
+rows.forEach(r=>{let s=seats[r[1]];if(!s)return;let line=L.polyline([s,[r[3],r[4]]],{color:'#64748b',weight:1,dashArray:'5,5',opacity:.8}).bindPopup('<b>'+r[2]+'</b><br>Município: '+r[1]+'<br>Calha: '+r[0]+'<br>Distância em linha reta: <b>'+r[5]+' km</b><br>Coordenadas: '+r[3]+', '+r[4]);line.addTo(map);layers.push(line);let c=L.circleMarker([r[3],r[4]],{radius:5,color:'#fff',weight:1.5,fillColor:'#16a34a',fillOpacity:1}).bindPopup('<b>'+r[2]+'</b><br>Município: '+r[1]+'<br>Distância da sede: <b>'+r[5]+' km</b><br>Latitude: '+r[3]+'<br>Longitude: '+r[4]);c.addTo(map);layers.push(c)})}
+fc.onchange=()=>{fill();draw()};fm.onchange=draw;fill();draw();
+</script></body></html>
